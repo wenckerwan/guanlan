@@ -33,7 +33,7 @@ onUnmounted(() => {
 
 const codeDisabled = computed(() => countdown.value > 0 || sending.value || pending.value || challengePending.value || !/^\S+@\S+\.\S+$/.test(email.value))
 
-// 仅允许站内相对路径，防开放跳转（含 /mayuan/、/history/ 子应用路径）。
+// 仅允许站内相对路径，防开放跳转（含 /history/ 子应用路径）。
 function sanitizeRedirect(target: string): string {
   if (!target || !target.startsWith('/') || target.startsWith('//')) return '/me'
   if (/[\r\n]/.test(target) || target.includes('\\')) return '/me'
@@ -86,9 +86,9 @@ async function submit() {
       await login(email.value.trim(), password.value)
     }
     const redirect = sanitizeRedirect(typeof route.query.redirect === 'string' ? route.query.redirect : '')
-    // 独立子应用（/mayuan、/history）由 nginx 分流、非观澜 Nuxt 路由：须整页跳转，
+    // 独立子应用（/history）由 nginx 分流、非观澜 Nuxt 路由：须整页跳转，
     // 否则客户端 router.push 找不到该路由会渲染观澜 404。
-    if (/^\/(mayuan|history)(\/|$)/.test(redirect)) {
+    if (/^\/history(\/|$)/.test(redirect)) {
       window.location.href = redirect
       return
     }

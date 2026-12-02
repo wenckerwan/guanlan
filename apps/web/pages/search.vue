@@ -4,6 +4,7 @@ import { ArrowLeft, ChevronRight, CircleAlert, LoaderCircle, RotateCw, Search, S
 import type { SearchResult } from '~/types/api'
 import { withQuery } from '~/composables/useApi'
 import { SEARCH_TYPES, normalizeKeyword } from '~/utils/search.mjs'
+import { isSubAppUrl } from '~/utils/target-type'
 
 const route = useRoute()
 const router = useRouter()
@@ -99,7 +100,7 @@ const matchLabel = (location?: string) => ({ title: '标题', alias: '别名', s
           </div>
           <ul v-else-if="items.length" class="search-result-list">
             <li v-for="(item, index) in items" :key="`${item.type}-${index}-${item.url}`">
-              <NuxtLink :to="item.url" :external="item.url.startsWith('/mayuan/')" class="search-result-link">
+              <NuxtLink :to="item.url" :external="isSubAppUrl(item.url)" class="search-result-link">
                 <div class="search-result-copy">
                   <div class="search-result-meta">
                     <span class="record-type">{{ typeLabel(item.type) }}</span>

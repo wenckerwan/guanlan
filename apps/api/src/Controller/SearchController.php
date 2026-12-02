@@ -11,7 +11,7 @@ use Psr\Http\Message\ResponseInterface;
 
 class SearchController
 {
-    private const TYPES = ['question', 'paper', 'analysis', 'hotspot', 'prediction', 'mock', 'mistake', 'concept', 'history'];
+    private const TYPES = ['question', 'paper', 'analysis', 'hotspot', 'prediction', 'mock', 'mistake', 'history'];
 
     public function __construct(
         private SearchService $service,

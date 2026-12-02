@@ -8,7 +8,14 @@ test('main API gateway routes only to the HttpOnly BFF, not raw bearer PHP API',
   assert.match(config, /location \/api\/v1\/\s*\{\s*proxy_pass http:\/\/web:3000;/)
   assert.match(config, /location \/api\/\s*\{ return 404; \}/)
   assert.doesNotMatch(config, /proxy_pass http:\/\/api:9501/)
-  assert.match(config, /location \/api\/v2\/\s*\{\s*proxy_pass http:\/\/mayuan-api:9501;/)
+  // 马原知识宇宙已下线：/api/v2/ 只允许 410，不得再转发到任何上游。
+  assert.match(config, /location \/api\/v2\/ \{ return 410; \}/)
+  assert.doesNotMatch(config, /proxy_pass http:\/\/mayuan-api/)
+})
+
+test('decommissioned mayuan entry never proxies to a sub-app', () => {
+  assert.match(config, /location \/mayuan\/ \{ return 410; \}/)
+  assert.doesNotMatch(config, /proxy_pass http:\/\/mayuan-web/)
 })
 
 test('security headers cover errors as well as successful pages', () => {

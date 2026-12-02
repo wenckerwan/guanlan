@@ -12,7 +12,6 @@ export default defineNuxtConfig({
       turnstileSiteKey: '',
       apiBase: process.env.NUXT_PUBLIC_API_BASE || '/api/v1',
       commentsEnabled: process.env.NUXT_PUBLIC_COMMENTS_ENABLED === 'true',
-      mayuanBase: process.env.NUXT_PUBLIC_MAYUAN_BASE || '/mayuan/',
       historyBase: process.env.NUXT_PUBLIC_HISTORY_BASE || '/history/',
     },
   },

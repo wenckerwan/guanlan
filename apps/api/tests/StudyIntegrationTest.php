@@ -15,9 +15,9 @@ namespace {
         }
     };
 
-    // 类型白名单：原有 15 类 + 时政练习题。
-    $check('target type count is 16', count(StudyService::TARGET_TYPES), 16);
-    foreach (['mayuan_concept', 'mayuan_relation', 'mayuan_comparison', 'mayuan_experiment', 'history_event', 'history_comparison', 'practice_question'] as $type) {
+    // 类型白名单：原有 9 类 + 史纲 2 类 + 时政练习题（马原 4 类随知识宇宙下线移除）。
+    $check('target type count is 12', count(StudyService::TARGET_TYPES), 12);
+    foreach (['history_event', 'history_comparison', 'practice_question'] as $type) {
         $check('whitelist contains ' . $type, in_array($type, StudyService::TARGET_TYPES, true), true);
     }
 

@@ -370,7 +370,7 @@ export type AdminAttempt = {
   createdAt: string
 }
 
-export type SearchHitType = 'question' | 'paper' | 'analysis' | 'hotspot' | 'prediction' | 'mock' | 'mistake' | 'concept' | 'history'
+export type SearchHitType = 'question' | 'paper' | 'analysis' | 'hotspot' | 'prediction' | 'mock' | 'mistake' | 'history'
 
 export type SearchHit = {
   type: SearchHitType

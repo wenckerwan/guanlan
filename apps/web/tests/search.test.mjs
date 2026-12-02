@@ -67,8 +67,8 @@ test('search distinguishes loading and errors before the no-results state', () =
   assert.match(searchPage, /v-if="pending"/)
   assert.match(searchPage, /v-else-if="error"/)
   assert.match(searchPage, /result.truncated/)
-  assert.equal(typeLabel('concept'), '马原概念')
   assert.equal(typeLabel('history'), '史纲事件')
+  assert.equal(typeLabel('concept'), 'concept')
 })
 
 test('live search script updates requests for submit, filter and browser navigation', async () => {

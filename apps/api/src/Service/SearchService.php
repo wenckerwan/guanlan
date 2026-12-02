@@ -28,7 +28,7 @@ use App\Support\MistakeAccess;
  */
 class SearchService
 {
-    public function __construct(private HistoryService $history, private MayuanSearchSource $mayuan) {}
+    public function __construct(private HistoryService $history) {}
 
     /** @return array{items: array<int, array<string, string>>, total: int, groups: array<string, int>} */
     public function search(string $keyword, string $type = '', int $limit = 40): array
@@ -50,14 +50,12 @@ class SearchService
             $this->mistakes($like),
         );
 
-        $sources = ['concept' => 'login_required', 'history' => 'login_required'];
+        $sources = ['history' => 'login_required'];
         if (Auth::user()) {
-            $mayuan=[];$history=[];
-            try { $mayuan=$this->mayuan->published() ?? []; $sources['concept']=$mayuan ? 'available' : 'unpublished'; }
-            catch (\Throwable) { $sources['concept']='unavailable'; }
+            $history=[];
             try { $history=$this->history->latestPublished() ?? []; $sources['history']=$history ? 'available' : 'unpublished'; }
             catch (\Throwable) { $sources['history']='unavailable'; }
-            $items=array_merge($items,KnowledgeSearch::project($mayuan,$history));
+            $items=array_merge($items,KnowledgeSearch::project($history));
         }
         return KnowledgeSearch::select($items,$keyword,$type,$limit) + ['sources'=>$sources];
     }

@@ -1,17 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ArrowRight, BookOpen, CalendarDays, ChevronRight, ClipboardList, FileText, Globe2, History, Newspaper, Search, Sparkles, TrendingUp } from 'lucide-vue-next'
+import { ArrowRight, BookOpen, CalendarDays, ChevronRight, ClipboardList, FileText, History, Newspaper, Search, Sparkles, TrendingUp } from 'lucide-vue-next'
 import type { HomePayload, LeaderboardEntry } from '~/types/api'
 import { sortHotspots } from '~/utils/home.mjs'
 
 useHead({ title: '观澜｜考研政治知识库', meta: [{ name: 'description', content: '观澜考研政治知识库：真题、时政、错题分析与模拟押题一站式复习。' }] })
 
 const config = useRuntimeConfig()
-const mayuanBase = computed(() => (config.public.mayuanBase as string) || '/mayuan/')
 const historyBase = computed(() => (config.public.historyBase as string) || '/history/')
 
 const universeSections = computed(() => [
-  { href: mayuanBase.value, label: '马原知识宇宙', copy: '概念星球 · 关系网络 · 主动回忆', icon: Globe2, tone: 'blue' },
   { href: historyBase.value, label: '近现代史时间实验室', copy: '时间轴探索 · 来源对照 · 排序回忆', icon: History, tone: 'gold' },
   { href: '/meetings/index.html', label: '党史会议专题', copy: '会议汇总 · 精讲速记 · 配套练习', icon: BookOpen, tone: 'red' },
   { href: '/works/index.html', label: '党史著作专题', copy: '著作分析 · 精讲速记 · 真题训练', icon: FileText, tone: 'red' },
