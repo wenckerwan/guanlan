@@ -33,3 +33,12 @@ test('authentication rate limit remains on browser API endpoints', () => {
   assert.match(config, /limit_req zone=guanlan_auth burst=10 nodelay;/)
   assert.match(config, /limit_req_status 429;/)
 })
+
+test('general API traffic is rate limited per source', () => {
+  // 检索、列表等高频接口此前没有独立限流，单来源可无限刷取。
+  assert.match(config, /limit_req_zone \$guanlan_api_limit_key zone=guanlan_api:10m rate=120r\/m;/)
+  assert.match(config, /~\^\/api\/v1\/ \$binary_remote_addr;/)
+  assert.match(config, /limit_req zone=guanlan_api burst=40 nodelay;/)
+  // 空 key（非 API 请求）不应计入，保证静态资源与页面不被误伤。
+  assert.match(config, /map \$uri \$guanlan_api_limit_key \{\s*default "";/)
+})
