@@ -40,10 +40,10 @@ namespace {
  check($history->calls===0,'guest never loads protected sources');
  check($service->search('正文暗号')['total']===0,'guest cannot infer locked article body through hits/counts');
  App\Support\Auth::$loggedIn=true;
- $result=$service->search('公开');check($result['total']===2,'authenticated published knowledge searchable');
+ $result=$service->search('公开');check($result['total']===1,'authenticated published history searchable without retired concepts');
  check(($service->search('秘密')['groups']['history']??0) === 0,'pending history excluded');
  check($service->search('正文暗号')['items'][0]['matchLocation']==='body','authenticated body match metadata');
- $history->fail=true;$degraded=$service->search('公开');check($degraded['sources']['history']==='unavailable' && $degraded['total']===1,'missing database explicitly degraded, no seed fallback');
+ $history->fail=true;$degraded=$service->search('公开');check($degraded['sources']['history']==='unavailable' && $degraded['total']===0,'missing database explicitly degraded, no seed fallback');
  App\Model\Base::$fixtures[App\Model\MistakeItem::class]=[(object)['stem'=>'私密错题','student'=>(object)['code'=>'B'],'kaodian'=>'','chapter'=>'']];
  check($service->search('私密错题')['total']===0,'private mistakes excluded before counts');
  echo "SearchServiceTest: PASS\n";
