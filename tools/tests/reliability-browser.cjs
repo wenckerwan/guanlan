@@ -5,9 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
 const main = process.env.RELIABILITY_MAIN_URL || 'http://127.0.0.1:3311';
-const mayuan = process.env.RELIABILITY_MAYUAN_URL || 'http://127.0.0.1:3312';
 const dataset = JSON.parse(fs.readFileSync(path.join(root, 'apps/api/storage/history/history.v1.json'), 'utf8'));
-const content = JSON.parse(fs.readFileSync(path.join(root, 'vendor/mayuan/content/seed.json'), 'utf8'));
 const waitUntil = async (check, description) => { for (let i = 0; i < 100; ++i) { if (await check()) return; await new Promise(resolve => setTimeout(resolve, 100)); } throw Error(`timeout: ${description}`); };
 
 (async () => {
@@ -79,42 +77,5 @@ const waitUntil = async (check, description) => { for (let i = 0; i < 100; ++i) 
     await context.close();
     console.log('PASS history: A/B partitions, fresh identity, tab switch, reconnect and explicit legacy export');
 
-    const ma = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
-    // 生产由主站网关提供此脚本；独立子应用测试服务器没有该资源。
-    await ma.route('**/visit-tracker.js', route => route.fulfill({ contentType: 'application/javascript', body: '' }));
-    await ma.route('**/api/v2/**', route => route.fulfill({ json: { data: route.request().url().endsWith('/session') ? { mode: 'local' } : content } }));
-    const p = await ma.newPage(); p.on('pageerror', e => errors.push(e.message));
-    await p.addInitScript(() => {
-      if (sessionStorage.getItem('test-seeded') || localStorage.getItem('mayuan-v2-local-state') !== null) return;
-      localStorage.setItem('mayuan-v2-local-state', '{broken'); sessionStorage.setItem('test-seeded', '1');
-    });
-    await p.goto(`${mayuan}/mayuan/`);
-    await p.locator('.storage-warning').waitFor();
-    assert.equal(await p.evaluate(() => localStorage.getItem('mayuan-v2-local-state')), '{broken');
-    const rawEvent = p.waitForEvent('download'); await p.getByRole('button', { name: '下载损坏的原始记录' }).click();
-    assert.equal(fs.readFileSync(await (await rawEvent).path(), 'utf8'), '{broken');
-    await p.getByRole('button', { name: '备份原记录并重试保存' }).click(); await p.locator('.storage-warning').waitFor({ state: 'hidden' });
-    assert.ok(await p.evaluate(() => Object.keys(localStorage).some(key => key.includes(':recovery:') && localStorage.getItem(key) === '{broken')));
-    const idle = await ma.newPage(); idle.on('pageerror', e => errors.push(e.message));
-    await idle.goto(`${mayuan}/mayuan/`); await idle.getByRole('button', { name: /复习记录/ }).waitFor();
-    await p.bringToFront();
-    // 浏览器存储真实抛出配额错误，验证页面仍可判题和导出内存结果。
-    await p.evaluate(() => { window.__setItem = Storage.prototype.setItem; Storage.prototype.setItem = function(k, v) { if (k === 'mayuan-v2-local-state') throw new DOMException('quota', 'QuotaExceededError'); return window.__setItem.call(this, k, v); }; });
-    await p.getByRole('button', { name: /原创练习/ }).click(); await p.locator('.options input').first().check();
-    await p.getByRole('button', { name: '提交并核验', exact: true }).click(); await p.locator('.storage-warning').waitFor();
-    const savedEvent = p.waitForEvent('download'); await p.getByRole('button', { name: '导出当前记录' }).click();
-    const saved = JSON.parse(fs.readFileSync(await (await savedEvent).path(), 'utf8'));
-    assert.equal(saved.state.attempts.length, 1);
-    await p.evaluate(() => { Storage.prototype.setItem = window.__setItem; });
-    await p.getByRole('button', { name: '重试保存', exact: true }).click(); await p.locator('.storage-warning').waitFor({ state: 'hidden' });
-    await idle.evaluate(() => window.dispatchEvent(new Event('pagehide')));
-    await idle.close();
-    await p.reload(); await p.getByRole('button', { name: /复习记录/ }).click();
-    assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('mayuan-v2-local-state')).attempts.length), 1);
-    await p.setViewportSize({ width: 390, height: 844 });
-    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-    assert.deepEqual(errors, []);
-    await ma.close();
-    console.log('PASS mayuan: damaged raw retained/exported, backup before replacement, quota warning, memory export, retry, idle-tab close and refresh');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

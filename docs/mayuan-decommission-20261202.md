@@ -15,7 +15,7 @@
 | 生产编排 | 删除 `mayuan-api`、`mayuan-web` 两个服务及其构建上下文，编排仅保留 `mysql`、`redis`、`api`、`web`、`gateway` |
 | 后端代码 | 删除 `App\Service\MayuanSearchSource`；`KnowledgeSearch::project()` 只投影史纲事件 |
 | 环境模板 | 删除 `MAYUAN_ORIGINS`，`NUXT_PUBLIC_MAYUAN_BASE` 不再读取 |
-| 源码 | `vendor/mayuan/` 作为 subtree 保留在仓库，不参与构建与部署 |
+| 源码 | `vendor/mayuan/` 子树已从仓库删除（265 MB）；需要恢复时从 git 历史或上游仓库取回 |
 
 ## 网关行为
 
@@ -36,10 +36,11 @@
 
 如需重新上线：
 
-1. `git revert` 下线提交，恢复首页入口、网关路由与编排服务。
-2. 确认 `mayuan` schema 与内容数据完好；若曾清理，按 `vendor/mayuan` 的迁移与导入脚本重建。
-3. 重新配置 `MAYUAN_ORIGINS`（及需要时的 `NUXT_PUBLIC_MAYUAN_BASE`）。
-4. `docker compose -f compose.production.yml up -d --build mayuan-api mayuan-web` 后核对 `/mayuan/` 探针与 `/api/v2/` 内容接口。
+1. 从 git 历史取回源码：`git checkout <下线前提交> -- vendor/mayuan`；或从上游 `git@github.com:wenckerwan/guanlan-mayuan-universe.git` 重新引入。
+2. `git revert` 下线提交，恢复首页入口、网关路由与编排服务。
+3. 建库并导入内容（该模块下线前内容库已缺失，需按迁移与本仓导入脚本重建 `mayuan` schema）。
+4. 重新配置 `MAYUAN_ORIGINS`（及需要时的 `NUXT_PUBLIC_MAYUAN_BASE`）。
+5. `docker compose -f compose.production.yml up -d --build mayuan-api mayuan-web` 后核对 `/mayuan/` 探针与 `/api/v2/` 内容接口。
 
 ## 验证记录
 
