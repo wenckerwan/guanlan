@@ -215,13 +215,16 @@ class AuthService
 
     private static function codeHtml(string $code): string
     {
-        return '<div style="max-width:480px;margin:0 auto;font-family:-apple-system,\'PingFang SC\',\'Microsoft YaHei\',sans-serif;color:#1f2937;">'
-            . '<div style="background:#0f172a;color:#fff;padding:20px 28px;border-radius:12px 12px 0 0;font-size:18px;font-weight:600;">观澜 · 考研政治知识库</div>'
-            . '<div style="border:1px solid #e5e7eb;border-top:none;padding:28px;border-radius:0 0 12px 12px;">'
-            . '<p style="margin:0 0 12px;">你好！你正在注册观澜账号，验证码为：</p>'
-            . '<p style="margin:0 0 16px;font-size:32px;font-weight:700;letter-spacing:8px;color:#0f172a;">' . $code . '</p>'
+        return '<div style="max-width:480px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;font-family:-apple-system,\'PingFang SC\',\'Microsoft YaHei\',sans-serif;color:#1f2937;">'
+            . '<div style="background:#b91c1c;color:#fff;padding:24px 32px;font-size:20px;font-weight:700;letter-spacing:1px;">观澜 · 考研政治知识库</div>'
+            . '<div style="padding:32px;">'
+            . '<p style="margin:0 0 16px;">你好，</p>'
+            . '<p style="margin:0 0 20px;">你正在注册观澜账号，本次验证码为：</p>'
+            . '<p style="margin:0 0 24px;font-size:36px;font-weight:700;letter-spacing:10px;color:#b91c1c;text-align:center;background:#fef2f2;border-radius:8px;padding:16px 0;">' . $code . '</p>'
             . '<p style="margin:0 0 6px;color:#6b7280;font-size:13px;">验证码 5 分钟内有效，请勿泄露给他人。</p>'
             . '<p style="margin:0;color:#6b7280;font-size:13px;">如果这不是你的操作，请忽略本邮件。</p>'
-            . '</div></div>';
+            . '</div>'
+            . '<div style="padding:16px 32px;background:#f9fafb;color:#9ca3af;font-size:12px;">本邮件由观澜系统发送，请勿直接回复。</div>'
+            . '</div>';
     }
 }
