@@ -98,6 +98,9 @@ services:
       MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-}
       MAIL_FROM_NAME: ${MAIL_FROM_NAME:-观澜}
       MAIL_ACCOUNTS: ${MAIL_ACCOUNTS:-}
+      # Resend HTTP API（主通道）。Key 非空即启用；失败时自动回退到上面的 SMTP 配置。
+      MAIL_RESEND_API_KEY: ${MAIL_RESEND_API_KEY:-}
+      MAIL_RESEND_FROM: ${MAIL_RESEND_FROM:-}
     volumes:
       - ./storage:/opt/guanlan/storage:ro
     depends_on:
