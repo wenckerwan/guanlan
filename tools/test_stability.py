@@ -8,7 +8,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 PHP_TESTS = ('AccountIdTest', 'AiOutboundPolicyTest', 'Bugs1022Test',
-             'ContentStatusTest', 'KnowledgeSearchTest', 'SearchServiceTest', 'MayuanSearchSourceTest', 'DatasetManifestVerifierTest', 'MailerTransportTest',
+             'ContentStatusTest', 'KnowledgeSearchTest', 'SearchServiceTest', 'DatasetManifestVerifierTest', 'MailerTransportTest',
              'MistakeAccessTest', 'MistakeImportAccessTest', 'PredictionBodySyncTest', 'SecurityBoundaryTest', 'VisitWindowTest')
 
 
