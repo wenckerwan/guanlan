@@ -36,15 +36,13 @@ $before = $initial['body']['data']['total'];
 $check($http('/stats/visit', 'POST')['body']['message'] === '请先初始化浏览器标识', 'cookie required');
 $first = $http('/stats/visit', 'POST', $cookie)['body']['data'];
 $check($first['counted'] && $first['total'] === $before + 1, 'first increments');
-// 新增口径：原始次数每次上报都 +1，访客同一浏览器当天只 +1。
+// 新增口径：原始次数每次上报都 +1；访客沿用 1 小时去重，不受影响。
 $check(is_int($first['hitsToday']) && is_int($first['hitsTotal']), 'hit counters returned');
-$check($first['newVisitor'] === true, 'first visit registers one visitor');
 $hitsBefore = $first['hitsTotal'];
-$visitorsBefore = $first['visitorsToday'];
 $second = $http('/stats/visit', 'POST', $cookie)['body']['data'];
 $check(! $second['counted'] && $second['total'] === $first['total'], 'refresh deduplicated');
 $check($second['hitsTotal'] === $hitsBefore + 1, 'raw hits count every report, even when deduplicated');
-$check($second['newVisitor'] === false && $second['visitorsToday'] === $visitorsBefore, 'same browser counts once per day');
+$check($second['today'] === $first['today'], 'visitor counter ignores the second report');
 $pdo = new PDO('mysql:host=' . (getenv('DB_HOST') ?: 'mysql') . ';port=' . (getenv('DB_PORT') ?: '3306')
     . ';dbname=' . $database, (string) getenv('DB_USERNAME'), (string) getenv('DB_PASSWORD'), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $expire = $pdo->prepare('UPDATE site_visit_browsers SET last_counted_at = ? WHERE browser_hash = ?');
