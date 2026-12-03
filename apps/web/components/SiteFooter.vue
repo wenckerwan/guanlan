@@ -9,6 +9,7 @@ const friendLinks = [
   { href: 'https://wencker.top/', label: '个人主页', note: 'wencker.top', home: true },
   { href: 'https://afdian.com/a/wencker', label: '爱发电赞助', note: '支持观澜持续更新', sponsor: true },
   { href: 'https://www.rainyun.com/home', label: '本站由雨云提供计算服务', note: 'rainyun.com', cloud: true },
+  { href: 'https://ai.wencker.top/home', label: '温科API', note: 'ai.wencker.top' },
 ]
 const year = new Date().getFullYear()
 </script>
