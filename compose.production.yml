@@ -60,7 +60,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.50"
+          # SSR 渲染是 CPU 密集型；0.5 核在压测中持续被限流（~24% 周期），提到 1.0 核。
+          cpus: "1.00"
           memory: 512M
 
   api:
