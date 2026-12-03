@@ -9,7 +9,7 @@ const friendLinks = [
   { href: 'https://wencker.top/', label: '个人主页', note: 'wencker.top', home: true },
   { href: 'https://afdian.com/a/wencker', label: '爱发电赞助', note: '支持观澜持续更新', sponsor: true },
   { href: 'https://www.rainyun.com/home', label: '本站由雨云提供计算服务', note: 'rainyun.com', cloud: true },
-  { href: 'https://ai.wencker.top/home', label: '温科API', note: 'ai.wencker.top' },
+  { href: 'https://ai.wencker.top/home', label: '温科API', note: 'ai.wencker.top', logo: '/logo/wencker-api.webp' },
 ]
 const year = new Date().getFullYear()
 </script>
@@ -25,6 +25,7 @@ const year = new Date().getFullYear()
               <HeartHandshake v-if="link.sponsor" :size="14" aria-hidden="true" />
               <Home v-else-if="link.home" :size="14" aria-hidden="true" />
               <Cloud v-else-if="link.cloud" :size="14" aria-hidden="true" />
+              <img v-else-if="link.logo" :src="link.logo" alt="" width="16" height="16" class="site-footer__logo" />
               <span class="site-footer__label">{{ link.label }}</span>
               <small v-if="link.note">{{ link.note }}</small>
             </a>
@@ -49,6 +50,7 @@ const year = new Date().getFullYear()
 .site-footer__link.sponsor { color: var(--red); }
 .site-footer__link.sponsor svg { color: var(--red); flex: none; }
 .site-footer__link svg { color: var(--muted); flex: none; }
+.site-footer__logo { flex: none; border-radius: 4px; object-fit: cover; }
 .site-footer__author { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--line); }
 .site-footer__author:hover { color: var(--red); border-bottom-color: var(--red); }
 .site-footer__link small { color: var(--muted); font-size: 11px; }
