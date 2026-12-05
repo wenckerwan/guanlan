@@ -228,10 +228,14 @@ class StudyService
         $right = 0;
         $wrong = 0;
         $blank = 0;
-        $score = 0;
+        $scoreTenths = 0;
+        $totalTenths = 0;
         $collected = 0;
 
         foreach ($questions as $question) {
+            // questions.score is DECIMAL(5,1); accumulate in tenths until serialization.
+            $pointsTenths = (int) round((float) $question->score * 10);
+            $totalTenths += $pointsTenths;
             $questionId = (int) $question->id;
             $chosen = self::normalizeLetters((string) ($answers[$questionId] ?? ''));
             $correct = self::normalizeLetters((string) $question->answer);
@@ -256,7 +260,7 @@ class StudyService
                 $blank++;
             } elseif ($chosen === $correct) {
                 $right++;
-                $score += (int) $question->score;
+                $scoreTenths += $pointsTenths;
             } else {
                 $wrong++;
             }
@@ -273,8 +277,8 @@ class StudyService
             'right' => $right,
             'wrong' => $wrong,
             'blank' => $blank,
-            'score' => $score,
-            'totalScore' => (int) $questions->sum('score'),
+            'score' => $scoreTenths / 10,
+            'totalScore' => $totalTenths / 10,
             'collected' => $collected,
         ];
     }
@@ -282,7 +286,7 @@ class StudyService
     /** 字母答案归一化：去非字母、大写、去重排序，保证多选可比对。 */
     public static function normalizeLetters(string $value): string
     {
-        $letters = array_unique(str_split(strtoupper(preg_replace('/[^A-Da-d]/', '', $value) ?? '')));
+        $letters = array_unique(str_split(strtoupper(preg_replace('/[^A-Ea-e]/', '', $value) ?? '')));
         sort($letters);
         return implode('', $letters);
     }

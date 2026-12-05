@@ -45,6 +45,7 @@ grep -q '401' "$DEPLOY_DIR/healthcheck.sh" \
   || fail "healthcheck.sh must assert HTTP 401 for unauthenticated /api/v1/auth/me"
 
 # --- backup.sh 契约断言 ---
+bash "$DEPLOY_DIR/test_backup.sh"
 grep -q 'mysqldump --single-transaction --routines --triggers' "$DEPLOY_DIR/backup.sh" \
   || fail "backup.sh must use mysqldump --single-transaction --routines --triggers"
 for member in database.sql VERSION git-sha.txt dataset-manifest.json; do

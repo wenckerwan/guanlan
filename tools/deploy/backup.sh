@@ -48,7 +48,10 @@ find "$BACKUP_DIR" -maxdepth 1 -type f -name 'guanlan-*.tar.gz' | while read -r 
   for keep in "${KEEP[@]}"; do
     [ "$keep" = "$f" ] && { is_keep=1; break; }
   done
-  [ "$is_keep" -eq 0 ] && { log "pruning old archive $f"; rm -f "$f" "$f.sha256"; }
+  if [ "$is_keep" -eq 0 ]; then
+    log "pruning old archive $f"
+    rm -f "$f" "$f.sha256"
+  fi
 done
 
 log "backup complete"
