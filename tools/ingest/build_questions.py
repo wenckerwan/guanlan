@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+from pathlib import Path
 from common import DATASET_ROOT, RAW_ROOT, clean, read_text
 
 SOURCE = RAW_ROOT / "真题库v2"
@@ -27,7 +28,7 @@ QUESTION_FIELDS = [
 
 # 源数据的选项/题干尾部常混入答案与解析块（OCR/整理残留），需剥出
 MARK_RE = re.compile(r"【(?:答案|解析|分析)】")
-ANSWER_LETTER_RE = re.compile(r"【答案】\s*([A-D]{1,4})")
+ANSWER_LETTER_RE = re.compile(r"【答案】\s*([A-E]{1,5})(?![A-Z])")
 SUB_QUESTION_RE = re.compile(r"\n?\s*（\d+）[^【]*\Z")
 
 
@@ -101,9 +102,26 @@ def normalize(record: dict) -> dict:
     return out
 
 
+def apply_reviewed_questions(questions: list[dict]) -> None:
+    """Apply transcriptions checked against the 1994–2004 source papers."""
+    corrections = json.loads(Path(__file__).with_name("historical_question_corrections.json").read_text(encoding="utf-8"))
+    by_key = {(q["pid"], q["no"]): q for q in questions}
+    for correction in corrections:
+        pid, no = correction["pid"], correction["no"]
+        if (pid, no) in by_key:
+            by_key[pid, no].update(correction)
+        else:
+            if set(correction) != set(QUESTION_FIELDS):
+                raise ValueError(f"Existing question missing for correction: {pid} #{no}")
+            position = next(i for i, q in enumerate(questions) if q["pid"] == pid and q["no"] > no)
+            questions.insert(position, correction)
+            by_key[pid, no] = correction
+
+
 def main() -> None:
     rows = [json.loads(line) for line in read_text(SOURCE / "data" / "questions.jsonl").splitlines() if line.strip()]
     questions = [normalize(r) for r in rows]
+    apply_reviewed_questions(questions)
 
     index = json.loads(read_text(SOURCE / "papers" / "_index.json"))
     by_pid: dict[str, list[dict]] = {}

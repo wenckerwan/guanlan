@@ -150,7 +150,7 @@ def build_stats() -> dict:
         "kaodianTop": read_csv(V2 / "stats_kaodian_top.csv")[:30],
         "multiCombo": read_csv(V2 / "stats_multi_combo.csv"),
         "shishiTopics": read_csv(V2 / "stats_shishi_topics.csv"),
-        "structureByYear": read_csv(V2 / "stats_structure_by_year.csv"),
+        "structureByYear": refresh_paper_structure(read_csv(V2 / "stats_structure_by_year.csv"), questions),
         "moduleByYear": read_csv(V2 / "stats_module_by_year.csv"),
         "difficultyHard": read_csv(V2 / "stats_difficulty_hard.csv"),
         "wordingSingle": wording_single,
@@ -158,6 +158,27 @@ def build_stats() -> dict:
         "byModule": [{"name": k, "count": v} for k, v in sorted(by_module.items(), key=lambda x: -x[1])],
         "yearCounts": year_counts,
     }
+
+
+def refresh_paper_structure(rows: list[dict], questions: list[dict]) -> list[dict]:
+    """Recount papers whose question count changed after checking the original exams."""
+    corrections = json.loads(Path(__file__).with_name("historical_question_corrections.json").read_text(encoding="utf-8"))
+    restored_papers = {q["pid"] for q in corrections if "stem" in q}
+    for row in rows:
+        if row["年份卷别"] not in restored_papers:
+            continue
+        items = [q for q in questions if q["pid"] == row["年份卷别"]]
+        if not items:
+            continue
+        single = sum(q["type"] == "single" for q in items)
+        multi = sum(q["type"] == "multi" for q in items)
+        objective = sum(q["score"] or 0 for q in items if q["type"] in ("single", "multi"))
+        subjective = sum(q["score"] or 0 for q in items if q["type"] not in ("single", "multi"))
+        total = subjective + objective
+        row.update({"单选": str(single), "多选": str(multi), "主观题": str(len(items) - single - multi),
+                    "合计": str(len(items)), "客观分": f"{objective:g}", "主观分": f"{subjective:g}",
+                    "主观占比": f"{subjective / total:.0%}" if total else "0%"})
+    return rows
 
 
 def main() -> None:
